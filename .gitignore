@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+backend/.env
+frontend/.env
+
+# Datasets & Models (large files / binary artifacts)
+backend/datasets/*.csv
+backend/datasets/raw/*.csv
+backend/datasets/processed/*.csv
+backend/datasets/splits/*.csv
+!backend/datasets/.gitkeep
+backend/models/v*/
+!backend/models/registry.json
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

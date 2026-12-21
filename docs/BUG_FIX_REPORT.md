@@ -1,0 +1,12 @@
+# VerifiAI – Bug Fix Report
+
+**Verification Date:** 2026-12-15
+
+| Issue ID | Severity | Module | Root Cause | Affected Files | Correction Implemented | Retest Result | Final Status |
+|---|---|---|---|---|---|---|---|
+| BUG-01 | P0 | ML Training (`scikit-learn 1.10.0`) | `PassiveAggressiveClassifier` was removed in `scikit-learn 1.10.0`, causing `ImportError` on `ml.train_model` import. | `backend/ml/train_model.py` | Added `try/except ImportError` fallback to `SGDClassifier(loss="hinge", penalty=None, learning_rate="pa1", eta0=0.5, max_iter=1000, random_state=42)`. | `pytest` (19/19 passed) | FIXED |
+| BUG-02 | P0 | Database Initialization | `pymongo.database.Database` does not implement `__bool__()`, raising `NotImplementedError` in `db or get_db()`. | `backend/database.py` | Changed to `db if db is not None else get_db()`. | Verified in `create_indexes.py` & `pytest` | FIXED |
+| BUG-03 | P1 | Reports & Security | CSV exports in `report_service.py` did not sanitize leading `=`, `+`, `-`, `@`, `\t`, `\r` characters (CWE-1236 spreadsheet formula injection). | `backend/services/report_service.py` | Added `_sanitize_csv_cell()` helper applied to every exported CSV cell. | `test_csv_formula_injection_prevented` PASSED | FIXED |
+| BUG-04 | P1 | Reports & Export | Model evaluation metrics CSV export endpoint and UI button (Section 26) were missing. | `backend/services/report_service.py`, `backend/routes/user_feature_routes.py`, `frontend/src/pages/user/UserModelsPage.jsx`, `UserSecondaryPages.jsx` | Added `generate_model_metrics_csv()`, `GET /api/v1/reports/models/csv`, and frontend download buttons. | `test_model_metrics_csv_export` PASSED & `vite build` PASSED | FIXED |
+| BUG-05 | P1 | Frontend Integration | PDF/CSV download links used plain `<a href>` tags, which omit `Authorization: Bearer` headers and cannot show toast errors on failure. | `frontend/src/services/api.js` and 7 User/Admin pages | Added `downloadAuthenticatedFile(path, filename)` using Axios `responseType: 'blob'` and replaced all `<a href>` download links. | `vite build` PASSED | FIXED |
+| BUG-06 | P2 | User & Admin UI | Missing Viva Algorithm Info Panel on `UserModelsPage`, missing date-range inputs in `HistoryPage`, and missing action filter in `AdminAuditLogsPage`. | `UserModelsPage.jsx`, `HistoryPage.jsx`, `AdminSystemPages.jsx` | Added Viva Algorithm Reference card, `dateFrom`/`dateTo` pickers, and audit action dropdown. | `vite build` PASSED | FIXED |

@@ -1,0 +1,7 @@
+# Optional NLP Transformer dependencies for DeBERTa NLI & MiniLM semantic retrieval.
+# Install with:
+#   .\venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+#   .\venv\Scripts\python.exe -m pip install -r requirements-nli.txt
+transformers>=4.46.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0

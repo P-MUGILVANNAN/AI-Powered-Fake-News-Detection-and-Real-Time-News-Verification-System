@@ -1,0 +1,56 @@
+{
+  "name": "WELFake Dataset",
+  "version": "welfake-66533142",
+  "source": "WELFake (Word Embedding over Linguistic Features for Fake News Detection) \u2014 Zenodo / Kaggle",
+  "license": "CC BY 4.0 / Academic Research Use",
+  "publicationPeriod": "Multi-source historical corpus (Kaggle, McIntire, Reuters, BuzzFeed ~2015\u20132020)",
+  "checksum": "665331424230fc452e9482c3547a6a199a2c29745ade8d236950d1d105223773",
+  "fileSizeBytes": 245086152,
+  "rawRecords": 72134,
+  "totalRecords": 63071,
+  "missingValues": {
+    "title": 558,
+    "text": 39
+  },
+  "invalidLabelsRemoved": 0,
+  "emptyOrShortRemoved": 81,
+  "exactDuplicatesRemoved": 8727,
+  "nearDuplicatesRemoved": 255,
+  "duplicatesRemoved": 8982,
+  "conflictingLabelsRemoved": 0,
+  "classDistribution": {
+    "fake": 28620,
+    "real": 34451
+  },
+  "labelMapping": {
+    "0": "Fake (CSV label=1)",
+    "1": "Real (CSV label=0)"
+  },
+  "publisherMarkerAudit": {
+    "reutersMentionsInRealBeforeStrip": 21643,
+    "reutersMentionsInFakeBeforeStrip": 656,
+    "wireMarkersStripped": true
+  },
+  "topicCoverageSample15k": {
+    "politics": 11891,
+    "international": 4737,
+    "business": 4422,
+    "technology": 1983,
+    "science_space": 2257,
+    "sports": 690,
+    "entertainment": 1295,
+    "education": 2852
+  },
+  "splitInformation": {
+    "randomSeed": 42,
+    "trainSize": 44149,
+    "validationSize": 9461,
+    "testSize": 9461,
+    "ratios": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    }
+  },
+  "limitations": "WELFake is an English-language historical corpus (~2015\u20132020) combining multiple datasets (including Reuters-heavy true articles and political clickbait). It does not contain current events after its collection window and cannot independently verify breaking news without real-time evidence."
+}

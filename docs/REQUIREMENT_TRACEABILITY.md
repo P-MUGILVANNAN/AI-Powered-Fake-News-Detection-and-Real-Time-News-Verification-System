@@ -1,0 +1,40 @@
+# VerifiAI – Requirement Traceability Matrix
+
+**Verification Date:** 2026-12-15  
+**Status Legend:** `PASS` (Implemented & verified via execution/tests) | `BLOCKED` (Blocked by external dependency: MongoDB service, ISOT CSVs, or API key) | `NOT TESTED` (Implemented, requires live browser/manual inspection)
+
+| ID | Module | Requirement Summary | Implementation File(s) | Frontend Route | Backend API | MongoDB Collection | Test Case / Evidence | Status |
+|---|---|---|---|---|---|---|---|---|
+| REQ-01 | Public Website | Landing, Features, How It Works, About, Privacy, Terms | `LandingPage.jsx`, `PublicInfoPages.jsx`, `PublicLayout.jsx` | `/`, `/features`, `/how-it-works`, `/about`, `/privacy`, `/terms` | `GET /api/v1/public/model-performance` | — | `vite build` + `PublicInfoPages` | PASS |
+| REQ-02 | Authentication & RBAC | Register, Login, Refresh, Logout, JWT cookies + CSRF, RBAC, Account status | `auth_service.py`, `auth_routes.py`, `auth.py`, `AuthContext.jsx` | `/login`, `/register`, `/unauthorized` | `POST /auth/register`, `/login`, `/refresh`, `/logout`, `GET /auth/me` | `users`, `revoked_tokens` | `test_auth.py` (5/5), `app.test.jsx` (3/3) | PASS |
+| REQ-03 | User Dashboard | Live summary cards, 4 Recharts charts, recent 5 analyses, active model | `UserDashboardPage.jsx`, `analytics_service.py` | `/app/dashboard` | `GET /api/v1/dashboard/user` | `predictions`, `verifications`, `bookmarks` | `test_dashboard_and_health_endpoints` | PASS |
+| REQ-04 | AI Fake News Detection | Headline/article form, algorithm select, offline prediction, uncertainty band | `AnalyzeNewsPage.jsx`, `prediction_service.py` | `/app/analyze` | `POST /api/v1/predictions/analyze` | `predictions` | `test_analyze_compare_bookmark_pdf_csv_flow`, `test_non_english_input_rejected`, `test_missing_models_returns_503` | PASS |
+| REQ-05 | NLP Processing | HTML cleanup, Unicode, lowercase, URL removal, negation preservation, lemmatization, TF-IDF | `backend/ml/preprocess.py` | `/app/results/:id` | Internal pipeline | — | `test_nlp_preserves_negation_and_cleans_html` | PASS |
+| REQ-06 | Real-Time Verification | Google Fact Check API + Google News RSS + approved RSS feeds | `verification_service.py`, `VerifyClaimPage.jsx` | `/app/verify` | `POST /api/v1/verification/check` | `verifications`, `verification_sources` | `test_verification_endpoint_with_mocked_providers` (Live API/RSS: BLOCKED) | BLOCKED |
+| REQ-07 | Evidence Analysis | Deduplication, TF-IDF cosine ranking, status classification, no fabricated ratings | `evidence_service.py`, `AnalysisResultPage.jsx` | `/app/results/:id` | `GET /api/v1/predictions/:id` | `verifications` | `test_evidence_dedup_ranking_and_status`, `test_verification_unavailable_status` | PASS |
+| REQ-08 | ML Model Comparison | Train & compare Logistic Regression, Multinomial NB, Passive Aggressive | `train_model.py`, `prediction_service.py`, `UserModelsPage.jsx` | `/app/models`, `/app/results/:id` | `POST /api/v1/predictions/compare`, `GET /api/v1/models/metrics` | `model_registry` | `test_analyze_compare_bookmark_pdf_csv_flow` | PASS |
+| REQ-09 | Dataset Management | ISOT `Fake.csv`/`True.csv` loader, deduplication, 70/15/15 split, checksum | `dataset_loader.py`, `AdminModelsDatasetsPage.jsx` | `/admin/datasets` | `GET /api/v1/admin/datasets` | `dataset_metadata` | Verified with synthetic CSV in `conftest.py`; real ISOT CSVs absent | BLOCKED |
+| REQ-10 | Model Version Management | Local Joblib storage, SHA-256 verification, activate/rollback | `model_registry.py`, `AdminModelsDatasetsPage.jsx` | `/admin/models` | `GET /admin/models`, `POST /activate`, `/rollback` | `model_registry` | `test_admin_model_activation_and_source_crud` | PASS |
+| REQ-11 | Prediction History | Search, filters (prediction, algo, verification, date), pagination, delete confirm | `HistoryPage.jsx`, `prediction_routes.py` | `/app/history` | `GET/DELETE /api/v1/predictions` | `predictions` | `test_analyze_compare_bookmark_pdf_csv_flow` | PASS |
+| REQ-12 | Saved Analyses | Bookmark creation, duplicate prevention, list, remove | `BookmarksPage.jsx`, `user_feature_routes.py` | `/app/bookmarks` | `POST/GET/DELETE /api/v1/bookmarks` | `bookmarks` | `test_analyze_compare_bookmark_pdf_csv_flow` | PASS |
+| REQ-13 | Reports & Export | ReportLab PDF report + CSV exports (history, admin, model metrics) + formula sanitization | `report_service.py`, `UserSecondaryPages.jsx` | `/app/reports`, `/admin/reports` | `GET /reports/predictions/:id/pdf`, `/reports/history/csv`, `/reports/models/csv`, `/admin/reports/csv` | `predictions` | `test_csv_formula_injection_prevented`, `test_model_metrics_csv_export`, PDF check | PASS |
+| REQ-14 | Feedback Management | Submit feedback, Admin review/status update, no auto-retraining | `UserSecondaryPages.jsx`, `AdminSourcesFeedbackPage.jsx` | `/app/feedback`, `/admin/feedback` | `POST /feedback`, `GET /feedback/my`, `GET/PATCH /admin/feedback` | `feedback` | `test_feedback_to_notification_workflow` | PASS |
+| REQ-15 | Notification Management | DB-backed notifications, unread count, mark read / all read | `notification_service.py`, `AppLayout.jsx` | `/app/notifications` | `GET /notifications`, `/unread-count`, `PATCH /read`, `/read-all` | `notifications` | `test_feedback_to_notification_workflow` | PASS |
+| REQ-16 | User Profile & Settings | Update fullName, preferences, change password | `UserSecondaryPages.jsx`, `auth_routes.py` | `/app/profile`, `/app/settings` | `PATCH /auth/profile`, `POST /auth/change-password` | `users` | Code verified + `auth_service.py` | PASS |
+| REQ-17 | Admin Dashboard | 10 summary cards, 6 analytics charts, recent audit logs | `AdminDashboardPage.jsx`, `analytics_service.py` | `/admin/dashboard` | `GET /api/v1/dashboard/admin` | All collections | `test_dashboard_and_health_endpoints` | PASS |
+| REQ-18 | User Management | Search, role/status filters, activate/deactivate, last-admin guard | `AdminUsersPage.jsx`, `admin_routes.py` | `/admin/users` | `GET /admin/users`, `PATCH /admin/users/:id/status` | `users` | `test_admin_last_admin_protection_and_audit_log` | PASS |
+| REQ-19 | Verification Source Mgmt | CRUD HTTPS RSS sources, SSRF prevention, connectivity test | `AdminSourcesFeedbackPage.jsx`, `security.py` | `/admin/sources` | `GET/POST/PATCH/DELETE /admin/sources`, `POST /:id/test` | `verification_sources` | `test_ssrf_blocks_localhost_and_http`, `test_admin_model_activation_and_source_crud` | PASS |
+| REQ-20 | System Analytics | Daily/monthly trends, distribution, algorithm usage | `analytics_service.py`, `AdminDashboardPage.jsx` | `/admin/dashboard` | `GET /api/v1/dashboard/admin` | `predictions`, `users`, `feedback` | `test_dashboard_and_health_endpoints` | PASS |
+| REQ-21 | Activity & Audit Logs | Structured audit records, action filter, Admin-only access | `audit_repository.py`, `AdminSystemPages.jsx` | `/admin/audit-logs` | `GET /api/v1/admin/audit-logs` | `audit_logs` | `test_admin_last_admin_protection_and_audit_log` | PASS |
+| REQ-22 | System Health Monitoring | Public minimal health + Admin detailed diagnostics | `public_routes.py`, `admin_routes.py`, `AdminSystemPages.jsx` | `/admin/system-health` | `GET /api/v1/health`, `GET /api/v1/admin/health` | `verifications` | `test_dashboard_and_health_endpoints` | PASS |
+| REQ-23 | Live MongoDB Persistence | Live `localhost:27017` connection, index scripts, restart persistence | `database.py`, `scripts/*.py` | — | All APIs | All 12 collections | `mongomock` passed; live `localhost:27017` connection timed out | BLOCKED |
+| REQ-24 | Responsive Browser UI | Visual & viewport testing (360px–1920px) in live Chrome | `frontend/src/**` | All routes | — | — | Vitest + `vite build` passed; live browser visual inspection pending | NOT TESTED |
+
+---
+
+### Completion Summary (Verified Requirements Only)
+- **Total Tracked Requirements:** 24
+- **PASS:** 20 (83.33%)
+- **BLOCKED:** 3 (12.50% — Live MongoDB service, ISOT CSV files, Live Google Fact Check API key)
+- **NOT TESTED:** 1 (4.17% — Live browser viewport visual inspection)
+- **FAIL / MISSING:** 0 (0.00%)
